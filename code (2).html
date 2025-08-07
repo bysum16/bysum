@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>bySum | Modern Shopify Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .product-card {
+            transition: all 0.3s ease;
+        }
+        
+        .cart-dropdown {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .cart-dropdown.active {
+            display: block;
+            opacity: 1;
+        }
+        
+        .mobile-menu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        
+        .mobile-menu.open {
+            max-height: 500px;
+        }
+        
+        /* bySum Branding */
+        .brand-logo {
+            font-family: 'Arial', sans-serif;
+            font-weight: 700;
+            letter-spacing: -1px;
+            position: relative;
+        }
+        
+        .brand-logo:after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: calc(100% + 8px);
+            height: 3px;
+            background: linear-gradient(90deg, #4f46e5 0%, #10b981 100%);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Announcement Bar -->
+    <div class="bg-indigo-600 text-white text-center py-2 px-4">
+        <p class="text-sm md:text-base">🚀 Free Shipping on All Orders Over $50 | Use Code: SHOPNOW</p>
+    </div>
+    
+    <!-- Navigation -->
+    <header class="sticky top-0 z-50 bg-white shadow-sm">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Mobile menu button -->
+                <div class="flex items-center md:hidden">
+                    <button id="mobile-menu-button" class="text-gray-700 hover:text-gray-900 focus:outline-none">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+                
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <a href="/" class="brand-logo text-3xl text-gray-900 font-bold">bySum</a>
+                </div>
+                
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="/" class="text-gray-900 hover:text-indigo-600 font-medium">Home</a>
+                    <a href="#" class="text-gray-900 hover:text-indigo-600 font-medium">Shop</a>
+                    <a href="#" class="text-gray-900 hover:text-indigo-600 font-medium">Collections</a>
+                    <a href="#" class="text-gray-900 hover:text-indigo-600 font-medium">About</a>
+                    <a href="#" class="text-gray-900 hover:text-indigo-600 font-medium">Contact</a>
+                </div>
+                
+                <!-- Cart and Search -->
+                <div class="flex items-center space-x-4">
+                    <button class="p-2 text-gray-700 hover:text-indigo-600 focus:outline-none">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                    </button>
+                    <div class="relative">
+                        <button id="cart-button" class="p-2 text-gray-700 hover:text-indigo-600 focus:outline-none relative">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                            </svg>
+                            <span id="cart-count" class="absolute -top-1 -right-1 bg-indigo-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                        </button>
+                        <div id="cart-dropdown" class="cart-dropdown absolute right-0 mt-2 w-72 bg-white rounded-md shadow-lg overflow-hidden z-50">
+                            <div class="p-4 border-b">
+                                <h3 class="text-lg font-medium text-gray-900">Your Cart</h3>
+                            </div>
+                            <div id="cart-items" class="max-h-96 overflow-y-auto p-4">
+                                <p class="text-gray-500 py-8 text-center">Your cart is empty</p>
+                            </div>
+                            <div class="border-t p-4">
+                                <div class="flex justify-between py-2">
+                                    <span class="text-gray-600">Subtotal</span>
+                                    <span id="cart-total" class="font-medium">$0.00</span>
+                                </div>
+                                <a href="#" class="block w-full bg-indigo-600 text-white text-center py-2 rounded-md hover:bg-indigo-700 transition">Checkout</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- Mobile Navigation -->
+        <div id="mobile-menu" class="mobile-menu md:hidden bg-white">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a href="/" class="block px-3 py-2 rounded-md text-base font-medium text-gray-900 hover:text-indigo-600 hover:bg-gray-50">Home</a>
+                <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-gray-900 hover:text-indigo-600 hover:bg-gray-50">Shop</a>
+                <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-gray-900 hover:text-indigo-600 hover:bg-gray-50">Collections</a>
+                <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-gray-900 hover:text-indigo-600 hover:bg-gray-50">About</a>
+                <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-gray-900 hover:text-indigo-600 hover:bg-gray-50">Contact</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative bg-gray-900 text-white overflow-hidden">
+        <div class="max-w-7xl mx-auto">
+            <div class="relative z-10 pb-8 bg-gray-900 sm:pb-16 md:pb-20 lg:max-w-2xl lg:w-full lg:pb-28 xl:pb-32">
+                <div class="pt-10 sm:pt-16 lg:pt-8 lg:pb-14 lg:overflow-hidden">
+                    <div class="mt-10 mx-auto max-w-7xl px-4 sm:mt-12 sm:px-6 md:mt-16 lg:mt-20 lg:px-8 xl:mt-28">
+                        <div class="sm:text-center lg:text-left">
+                            <h1 class="text-4xl tracking-tight font-extrabold sm:text-5xl md:text-6xl">
+                                <span class="block">Summer Collection</span>
+                                <span class="block text-indigo-400">2023</span>
+                            </h1>
+                            <p class="mt-3 text-base text-gray-300 sm:mt-5 sm:text-lg sm:max-w-xl sm:mx-auto md:mt-5 md:text-xl lg:mx-0">
+                                Discover our premium selection of handcrafted products designed to elevate your everyday experiences.
+                            </p>
+                            <div class="mt-5 sm:mt-8 sm:flex sm:justify-center lg:justify-start">
+                                <div class="rounded-md shadow">
+                                    <a href="#" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 md:py-4 md:text-lg md:px-10">
+                                        Shop Now
+                                    </a>
+                                </div>
+                                <div class="mt-3 sm:mt-0 sm:ml-3">
+                                    <a href="#" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-indigo-600 bg-white hover:bg-gray-50 md:py-4 md:text-lg md:px-10">
+                                        View Lookbook
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="lg:absolute lg:inset-y-0 lg:right-0 lg:w-1/2">
+            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/ec6e5677-1a64-481e-9550-e9cc72f69a00.png" alt="Premium home goods and lifestyle products from bySum's curated collection" class="h-56 w-full object-cover sm:h-72 md:h-96 lg:w-full lg:h-full" />
+        </div>
+    </section>
+
+    <!-- Featured Categories -->
+    <section class="py-12 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h2 class="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+                    Shop by Category
+                </h2>
+                <p class="mt-4 max-w-2xl text-xl text-gray-500 mx-auto">
+                    Carefully curated collections for every taste and occasion
+                </p>
+            </div>
+            
+            <div class="mt-10 grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
+                <div class="group relative fade-in">
+                    <div class="w-full min-h-80 aspect-w-1 aspect-h-1 rounded-md overflow-hidden group-hover:opacity-75 lg:h-80 lg:aspect-none">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/eb6b1718-08bd-410b-a445-35378610b5de.png" alt="Minimalist modern furniture collection with clean lines and neutral tones" class="w-full h-full object-center object-cover lg:w-full lg:h-full" />
+                    </div>
+                    <div class="mt-4 flex justify-between">
+                        <h3 class="text-sm text-gray-700">
+                            <a href="#">
+                                <span aria-hidden="true" class="absolute inset-0"></span>
+                                Furniture
+                            </a>
+                        </h3>
+                        <p class="text-sm font-medium text-gray-900">From $99</p>
+                    </div>
+                </div>
+                
+                <div class="group relative fade-in" style="animation-delay: 0.1s;">
+                    <div class="w-full min-h-80 aspect-w-1 aspect-h-1 rounded-md overflow-hidden group-hover:opacity-75 lg:h-80 lg:aspect-none">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/472ffe52-3164-40f5-bed9-f3ce8c53040b.png" alt="Eco-friendly home goods collection featuring reusable and sustainable products" class="w-full h-full object-center object-cover lg:w-full lg:h-full" />
+                    </div>
+                    <div class="mt-4 flex justify-between">
+                        <h3 class="text-sm text-gray-700">
+                            <a href="#">
+                                <span aria-hidden="true" class="absolute inset-0"></span>
+                                Home Goods
+                            </a>
+                        </h3>
+                        <p class="text-sm font-medium text-gray-900">From $29</p>
+                    </div>
+                </div>
+                
+                <div class="group relative fade-in" style="animation-delay: 0.2s;">
+                    <div class="w-full min-h-80 aspect-w-1 aspect-h-1 rounded-md overflow-hidden group-hover:opacity-75 lg:h-80 lg:aspect-none">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/1be15b7b-5342-4f65-a2a0-473533ad86d0.png" alt="Artisan-made kitchenware collection with natural materials and elegant designs" class="w-full h-full object-center object-cover lg:w-full lg:h-full" />
+                    </div>
+                    <div class="mt-4 flex justify-between">
+                        <h3 class="text-sm text-gray-700">
+                            <a href="#">
+                                <span aria-hidden="true" class="absolute inset-0"></span>
+                                Kitchenware
+                            </a>
+                        </h3>
+                        <p class="text-sm font-medium text-gray-900">From $49</p>
+                    </div>
+                </div>
+                
+                <div class="group relative fade-in" style="animation-delay: 0.3s;">
+                    <div class="w-full min-h-80 aspect-w-1 aspect-h-1 rounded-md overflow-hidden group-hover:opacity-75 lg:h-80 lg:aspect-none">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/6ab25fca-87e9-4702-a4aa-3b9836ee410d.png" alt="Sustainable fashion line with organic cotton and linen clothing in earth tones" class="w-full h-full object-center object-cover lg:w-full lg:h-full" />
+                    </div>
+                    <div class="mt-4 flex justify-between">
+                        <h3 class="text-sm text-gray-700">
+                            <a href="#">
+                                <span aria-hidden="true" class="absolute inset-0"></span>
+                                Apparel
+                            </a>
+                        </h3>
+                        <p class="text-sm font-medium text-gray-900">From $39</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section class="py-12 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h2 class="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+                    Featured Products
+                </h2>
+                <p class="mt-4 max-w-2xl text-xl text-gray-500 mx-auto">
+                    Our handpicked selection of this season's favorites
+                </p>
+            </div>
+            
+            <div class="mt-10 grid grid-cols-1 gap-y-10 gap-x-6 sm:grid-cols-2 lg:grid-cols-4 xl:gap-x-8">
+                <div class="group relative product-card">
+                    <div class="w-full min-h-80 bg-gray-200 rounded-md overflow-hidden group-hover:opacity-75 lg:h-80">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/c0123176-ed04-4bff-a0e2-d860459df30d.png" alt="Premium ceramic coffee mug with ergonomic handle and minimalist design in slate gray" class="w-full h-full object-center object-cover" />
+                    </div>
+                    <div class="mt-4">
+                        <div class="flex justify-between">
+                            <h3 class="text-sm text-gray-700">
+                                <a href="#">
+                                    <span aria-hidden="true" class="absolute inset-0"></span>
+                                    Ceramic Coffee Mug
+                                </a>
+                            </h3>
+                            <p class="text-sm text-gray-900">$24.99</p>
+                        </div>
+                        <p class="mt-1 text-sm text-gray-500">450ml capacity</p>
+                    </div>
+                    <button class="mt-4 w-full bg-indigo-600 text-white py-3 rounded-md hover:bg-indigo-700 transition font-medium" onclick="addToCart('Ceramic Coffee Mug', 24.99, 1, 'https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/0e7b23c8-7123-44e5-969f-23ed2d0d097b.png')">
+                        Add to cart
+                    </button>
+                </div>
+                
+                <div class="group relative product-card" style="animation-delay: 0.1s;">
+                    <div class="w-full min-h-80 bg-gray-200 rounded-md overflow-hidden group-hover:opacity-75 lg:h-80">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/376a6aa0-e71a-4974-8d3c-332d985ce3e4.png" alt="Modern bamboo cutting board with juice groove and minimalist branding on side" class="w-full h-full object-center object-cover" />
+                    </div>
+                    <div class="mt-4">
+                        <div class="flex justify-between">
+                            <h3 class="text-sm text-gray-700">
+                                <a href="#">
+                                    <span aria-hidden="true" class="absolute inset-0"></span>
+                                    Bamboo Cutting Board
+                                </a>
+                            </h3>
+                            <p class="text-sm text-gray-900">$39.99</p>
+                        </div>
+                        <p class="mt-1 text-sm text-gray-500">12" × 18"</p>
+                    </div>
+                    <button class="mt-4 w-full bg-gray-900 text-white py-2 rounded-md hover:bg-gray-700 transition" onclick="addToCart('Bamboo Cutting Board', 39.99, 1, 'https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/af52b3e9-0f06-40bc-a5b0-2447f9e8f1a5.png')">
+                        Add to cart
+                    </button>
+                </div>
+                
+                <div class="group relative product-card" style="animation-delay: 0.2s;">
+                    <div class="w-full min-h-80 bg-gray-200 rounded-md overflow-hidden group-hover:opacity-75 lg:h-80">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/5d2eb6d8-d5d2-4402-bb22-dc88452f7160.png" alt="Organic cotton throw blanket in navy blue with subtle geometric pattern" class="w-full h-full object-center object-cover" />
+                    </div>
+                    <div class="mt-4">
+                        <div class="flex justify-between">
+                            <h3 class="text-sm text-gray-700">
+                                <a href="#">
+                                    <span aria-hidden="true" class="absolute inset-0"></span>
+                                    Organic Cotton Throw
+                                </a>
+                            </h3>
+                            <p class="text-sm text-gray-900">$59.99</p>
+                        </div>
+                        <p class="mt-1 text-sm text-gray-500">50" × 60"</p>
+                    </div>
+                    <button class="mt-4 w-full bg-gray-900 text-white py-2 rounded-md hover:bg-gray-700 transition" onclick="addToCart('Organic Cotton Throw', 59.99, 1, 'https://placehold.co/400x500')">
+                        Add to cart
+                    </button>
+                </div>
+                
+                <div class="group relative product-card" style="animation-delay: 0.3s;">
+                    <div class="w-full min-h-80 bg-gray-200 rounded-md overflow-hidden group-hover:opacity-75 lg:h-80">
+                        <img src="https://placehold.co/400x500" alt="Set of 3 minimalist votive candles in concrete holders with natural wax" class="w-full h-full object-center object-cover" />
+                    </div>
+                    <div class="mt-4">
+                        <div class="flex justify-between">
+                            <h3 class="text-sm text-gray-700">
+                                <a href="#">
+                                    <span aria-hidden="true" class="absolute inset-0"></span>
+                                    Concrete Votive Set
+                                </a>
+                            </h3>
+                            <p class="text-sm text-gray-900">$34.99</p>
+                        </div>
+                        <p class="mt-1 text-sm text-gray-500">Set of 3</p>
+                    </div>
+                    <button class="mt-4 w-full bg-gray-900 text-white py-2 rounded-md hover:bg-gray-700 transition" onclick="addToCart('Concrete Votive Set', 34.99, 1, 'https://placehold.co/400x500')">
+                        Add to cart
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="lg:text-center">
+                <h2 class="text-base text-indigo-600 font-semibold tracking-wide uppercase">Testimonials</h2>
+                <p class="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+                    What our customers say
+                </p>
+            </div>
+            
+            <div class="mt-10">
+                <div class="space-y-10 md:space-y-0 md:grid md:grid-cols-3 md:gap-x-8 md:gap-y-10">
+                    <div class="relative bg-gray-50 p-6 rounded-lg">
+                        <svg class="absolute top-0 left-0 transform -translate-x-3 -translate-y-2 h-16 w-16 text-gray-200" fill="currentColor" viewBox="0 0 32 32">
+                            <path d="M9.352 4C4.456 7.456 1 13.12 1 19.36c0 5.088 3.072 8.064 6.624 8.064 3.36 0 5.856-2.688 5.856-5.856 0-3.168-2.208-5.472-5.088-5.472-.576 0-1.344.096-1.536.192.48-3.264 3.552-7.104 6.624-9.024L9.352 4zm16.512 0c-4.8 3.456-8.256 9.12-8.256 15.36 0 5.088 3.072 8.064 6.624 8.064 3.264 0 5.856-2.688 5.856-5.856 0-3.168-2.304-5.472-5.184-5.472-.576 0-1.248.096-1.44.192.48-3.264 3.456-7.104 6.528-9.024L25.864 4z" />
+                        </svg>
+                        <div class="relative">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <img class="h-10 w-10 rounded-full" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/ab505628-6390-461e-988e-21effebdc707.png" alt="Portrait of satisfied customer Alex Johnson, a marketing director in his 30s smiling warmly" />
+                                </div>
+                                <div class="ml-4">
+                                    <h3 class="text-sm font-medium text-gray-900">Alex Johnson</h3>
+                                    <p class="text-sm text-gray-500">Marketing Director</p>
+                                </div>
+                            </div>
+                            <p class="mt-4 text-base text-gray-600">
+                                "bySum's attention to quality and design is unmatched. Every piece in their collection reflects thoughtful craftsmanship that lasts."
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="relative bg-gray-50 p-6 rounded-lg">
+                        <svg class="absolute top-0 left-0 transform -translate-x-3 -translate-y-2 h-16 w-16 text-gray-200" fill="currentColor" viewBox="0 0 32 32">
+                            <path d="M9.352 4C4.456 7.456 1 13.12 1 19.36c0 5.088 3.072 8.064 6.624 8.064 3.36 0 5.856-2.688 5.856-5.856 0-3.168-2.208-5.472-5.088-5.472-.576 0-1.344.096-1.536.192.48-3.264 3.552-7.104 6.624-9.024L9.352 4zm16.512 0c-4.8 3.456-8.256 9.12-8.256 15.36 0 5.088 3.072 8.064 6.624 8.064 3.264 0 5.856-2.688 5.856-5.856 0-3.168-2.304-5.472-5.184-5.472-.576 0-1.248.096-1.44.192.48-3.264 3.456-7.104 6.528-9.024L25.864 4z" />
+                        </svg>
+                        <div class="relative">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <img class="h-10 w-10 rounded-full" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/30d8f4d7-018b-4907-8e91-795a27989e69.png" alt="Portrait of returning customer Sarah Kim, a freelance designer with short hair smiling confidently" />
+                                </div>
+                                <div class="ml-4">
+                                    <h3 class="text-sm font-medium text-gray-900">Sarah Kim</h3>
+                                    <p class="text-sm text-gray-500">Freelance Designer</p>
+                                </div>
+                            </div>
+                            <p class="mt-4 text-base text-gray-600">
+                                "I've purchased multiple items from bySum and each one has been impeccably designed and crafted. Their bamboo cutting board is both beautiful and functional."
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="relative bg-gray-50 p-6 rounded-lg">
+                        <svg class="absolute top-0 left-0 transform -translate-x-3 -translate-y-2 h-16 w-16 text-gray-200" fill="currentColor" viewBox="0 0 32 32">
+                            <path d="M9.352 4C4.456 7.456 1 13.12 1 19.36c0 5.088 3.072 8.064 6.624 8.064 3.36 0 5.856-2.688 5.856-5.856 0-3.168-2.208-5.472-5.088-5.472-.576 0-1.344.096-1.536.192.48-3.264 3.552-7.104 6.624-9.024L9.352 4zm16.512 0c-4.8 3.456-8.256 9.12-8.256 15.36 0 5.088 3.072 8.064 6.624 8.064 3.264 0 5.856-2.688 5.856-5.856 0-3.168-2.304-5.472-5.184-5.472-.576 0-1.248.096-1.44.192.48-3.264 3.456-7.104 6.528-9.024L25.864 4z" />
+                        </svg>
+                        <div class="relative">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <img class="h-10 w-10 rounded-full" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/3aea4f31-ced5-4707-9960-c3072a84a553.png" alt="Portrait of premium customer Michael Chen, a tech entrepreneur with glasses looking satisfied" />
+                                </div>
+                                <div class="ml-4">
+                                    <h3 class="text-sm font-medium text-gray-900">Michael Chen</h3>
+                                    <p class="text-sm text-gray-500">Tech Entrepreneur</p>
+                                </div>
+                            </div>
+                            <p class="mt-4 text-base text-gray-600">
+                                "The shipping was fast, packaging was sustainable, and the products are as good as they look online. Will definitely be buying from bySum again."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter -->
+    <section class="bg-indigo-600">
+        <div class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:py-16 lg:px-8 lg:flex lg:items-center">
+            <div class="lg:w-0 lg:flex-1">
+                <h2 class="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+                    Get 10% off your first order
+                </h2>
+                <p class="mt-3 max-w-3xl text-lg leading-6 text-indigo-200">
+                    Sign up to receive our style guide and 10% off your first bySum purchase.
+                </p>
+            </div>
+            <div class="mt-8 lg:mt-0 lg:ml-8">
+                <form class="sm:flex">
+                    <label for="email-address" class="sr-only">Email address</label>
+                    <input id="email-address" name="email-address" type="email" autocomplete="email" required class="w-full px-5 py-3 border border-transparent placeholder-gray-500 focus:ring-2 focus:ring-offset-2 focus:ring-offset-indigo-700 focus:ring-white focus:border-white sm:max-w-xs rounded-md" placeholder="Enter your email">
+                    <div class="mt-3 rounded-md shadow sm:mt-0 sm:ml-3 sm:flex-shrink-0">
+                        <button type="submit" class="w-full flex items-center justify-center px-5 py-3 border border-transparent text-base font-medium rounded-md text-indigo-600 bg-white hover:bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-indigo-700 focus:ring-white">
+                            Subscribe
+                        </button>
+                    </div>
+                </form>
+                <p class="mt-3 text-sm text-indigo-200">
+                    We respect your privacy. Unsubscribe anytime.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900">
+        <div class="max-w-7xl mx-auto py-12 px-4 overflow-hidden sm:px-6 lg:px-8">
+            <nav class="-mx-5 -my-2 flex flex-wrap justify-center" aria-label="Footer">
+                <div class="px-5 py-2">
+                    <a href="#" class="text-base text-gray-300 hover:text-white">About</a>
+                </div>
+                <div class="px-5 py-2">
+                    <a href="#" class="text-base text-gray-300 hover:text-white">Blog</a>
+                </div>
+                <div class="px-5 py-2">
+                    <a href="#" class="text-base text-gray-300 hover:text-white">Jobs</a>
+                </div>
+                <div class="px-5 py-2">
+                    <a href="#" class="text-base text-gray-300 hover:text-white">Press</a>
+                </div>
+                <div class="px-5 py-2">
+                    <a href="#" class="text-base text-gray-300 hover:text-white">Accessibility</a>
+                </div>
+                <div class="px-5 py-2">
+                    <a href="#" class="text-base text-gray-300 hover:text-white">Partners</a>
+                </div>
+            </nav>
+            <div class="mt-8 flex justify-center space-x-6">
+                <a href="#" class="text-gray-400 hover:text-white">
+                    <span class="sr-only">Facebook</span>
+                    <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" clip-rule="evenodd" />
+                    </svg>
+                </a>
+                <a href="#" class="text-gray-400 hover:text-white">
+                    <span class="sr-only">Instagram</span>
+                    <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M12.315 2c2.43 0 2.784.013 3.808.06 1.064.049 1.791.218 2.427.465a4.902 4.902 0 011.772 1.153 4.902 4.902 0 011.153 1.772c.247.636.416 1.363.465 2.427.048 1.067.06 1.407.06 4.123v.08c0 2.643-.012 2.987-.06 4.043-.049 1.064-.218 1.791-.465 2.427a4.902 4.902 0 01-1.153 1.772 4.902 4.902 0 01-1.772 1.153c-.636.247-1.363.416-2.427.465-1.067.048-1.407.06-4.123.06h-.08c-2.643 0-2.987-.012-4.043-.06-1.064-.049-1.791-.218-2.427-.465a4.902 4.902 0 01-1.772-1.153 4.902 4.902 0 01-1.153-1.772c-.247-.636-.416-1.363-.465-2.427-.047-1.024-.06-1.379-.06-3.808v-.63c0-2.43.013-2.784.06-3.808.049-1.064.218-1.791.465-2.427a4.902 4.902 0 011.153-1.772A4.902 4.902 0 015.45 2.525c.636-.247 1.363-.416 2.427-.465C8.901 2.013 9.256 2 11.685 2h.63zm-.081 1.802h-.468c-2.456 0-2.784.011-3.807.058-.975.045-1.504.207-1.857.344-.467.182-.8.398-1.15.748-.35.35-.566.683-.748 1.15-.137.353-.3.882-.344 1.857-.047 1.023-.058 1.351-.058 3.807v.468c0 2.456.011 2.784.058 3.807.045.975.207 1.504.344 1.857.182.466.399.8.748 1.15.35.35.683.566 1.15.748.353.137.882.3 1.857.344 1.054.048 1.37.058 4.041.058h.08c2.597 0 2.917-.01 3.96-.058.976-.045 1.505-.207 1.858-.344.466-.182.8-.398 1.15-.748.35-.35.566-.683.748-1.15.137-.353.3-.882.344-1.857.048-1.055.058-1.37.058-4.041v-.08c0-2.597-.01-2.917-.058-3.96-.045-.976-.207-1.505-.344-1.858a3.097 3.097 0 00-.748-1.15 3.098 3.098 0 00-1.15-.748c-.353-.137-.882-.3-1.857-.344-1.023-.047-1.351-.058-3.807-.058zM12 6.865a5.135 5.135 0 110 10.27 5.135 5.135 0 010-10.27zm0 1.802a3.333 3.333 0 100 6.666 3.333 3.333 0 000-6.666zm5.338-3.205a1.2 1.2 0 110 2.4 1.2 1.2 0 010-2.4z" clip-rule="evenodd" />
+                    </svg>
+                </a>
+                <a href="#" class="text-gray-400 hover:text-white">
+                    <span class="sr-only">Twitter</span>
+                    <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84" />
+                    </svg>
+                </a>
+                <a href="#" class="text-gray-400 hover:text-white">
+                    <span class="sr-only">Pinterest</span>
+                    <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm0 2c5.514 0 10 4.486 10 10 0 3.711-2.192 7.04-5.568 8.592-.239-.224-.53-.694-.4-1.2.152-.59.32-1.512.32-2.207 0-2.096-1.474-3.572-3.272-3.572-2.007 0-3.057 1.518-3.057 3.01 0 1.078.39 2.183.39 2.183s-.71 2.832-.832 3.357c-.158.6.492.835.784.358.252-.407.967-1.816 1.279-2.606.18-.458.722-1.037.722-1.477 0-1.082-.85-1.89-2.006-1.89-1.55 0-2.543 1.61-2.543 3.482 0 1.277.465 2.135.465 2.135s-1.004 4.285-1.184 5.055c-.252.9-.42 1.513-.42 2.16C3.054 19.063 7.313 22 12 22c5.514 0 10-4.486 10-10S17.514 2 12 2z" clip-rule="evenodd" />
+                    </svg>
+                </a>
+                <a href="#" class="text-gray-400 hover:text-white">
+                    <span class="sr-only">YouTube</span>
+                    <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M19.812 5.418c1.015-.602 1.827-1.41 2.435-2.421a1 1 0 10-1.69-1.104c-.493.756-1.12 1.337-1.885 1.765C16.473 2.916 14.467 2 12 2 6.477 2 2 6.478 2 12c0 5.523 4.477 10 10 10s10-4.477 10-10c0-.356-.02-.707-.057-1.05a4.965 4.965 0 001.79-1.07c.005.416.008.837.008 1.259 0 1.38-.17 2.71-.475 3.96a1.003 1.003 0 01-.677.729 17.403 17.403 0 01-5.345.775c-1.514 0-2.934-.152-4.247-.417a1 1 0 11.494-1.94c.313.08.642.148.98.206a8.26 8.26 0 002.774 0 8.265 8.265 0 002.799-.465c.007-.05.01-.1.015-.15.396-2.712.74-6.437.617-11.979h.002zM14 8a2 2 0 11-4 0 2 2 0 014 0zm-2 7c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4z" clip-rule="evenodd" />
+                    </svg>
+                </a>
+            </div>
+            <p class="mt-8 text-center text-base text-gray-400">
+                &copy; 2024 bySum, Inc. All rights reserved.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('open');
+        });
+
+        // Cart functionality
+        const cartButton = document.getElementById('cart-button');
+        const cartDropdown = document.getElementById('cart-dropdown');
+        const cartCount = document.getElementById('cart-count');
+        const cartItems = document.getElementById('cart-items');
+        const cartTotal = document.getElementById('cart-total');
+        
+        let cart = [];
+        let total = 0;
+        
+        // Toggle cart dropdown
+        cartButton.addEventListener('click', () => {
+            cartDropdown.classList.toggle('active');
+        });
+        
+        // Close cart when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!cartButton.contains(e.target) && !cartDropdown.contains(e.target)) {
+                cartDropdown.classList.remove('active');
+            }
+        });
+        
+        // Add to cart function
+        function addToCart(name, price, quantity, image) {
+            // Check if item already exists in cart
+            const existingItem = cart.find(item => item.name === name);
+            
+            if (existingItem) {
+                existingItem.quantity += quantity;
+            } else {
+                cart.push({
+                    name,
+                    price,
+                    quantity,
+                    image
+                });
+            }
+            
+            // Update total
+            total += price * quantity;
+            
+            // Update UI
+            updateCart();
+            
+            // Show feedback
+            showFeedback(`${name} added to cart`);
+        }
+        
+        // Update cart UI
+        function updateCart() {
+            // Update count
+            const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartCount.textContent = itemCount;
+            
+            // Update items list
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p class="text-gray-500 py-8 text-center">Your cart is empty</p>';
+            } else {
+                let itemsHTML = '';
+                cart.forEach(item => {
+                    itemsHTML += `
+                        <div class="flex py-4">
+                            <div class="h-16 w-16 flex-shrink-0 overflow-hidden rounded-md border border-gray-200">
+                                <img src="${item.image}" alt="${item.name}" class="h-full w-full object-cover object-center">
+                            </div>
+                            <div class="ml-4 flex flex-1 flex-col">
+                                <div>
+                                    <h4 class="text-sm font-medium text-gray-900">${item.name}</h4>
+                                </div>
+                                <div class="flex flex-1 items-end justify-between text-sm">
+                                    <p class="text-gray-500">Qty ${item.quantity}</p>
+                                    <div class="flex">
+                                        <p class="font-medium">$${(item.price * item.quantity).toFixed(2)}</p>
+                                        <button type="button" class="ml-4 font-medium text-indigo-600 hover:text-indigo-500" onclick="removeFromCart('${item.name}')">
+                                            Remove
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                cartItems.innerHTML = itemsHTML;
+            }
+            
+            // Update total
+            cartTotal.textContent = `$${total.toFixed(2)}`;
+        }
+        
+        // Remove from cart
+        function removeFromCart(name) {
+            const itemIndex = cart.findIndex(item => item.name === name);
+            
+            if (itemIndex !== -1) {
+                const item = cart[itemIndex];
+                total -= item.price * item.quantity;
+                
+                if (item.quantity > 1) {
+                    item.quantity -= 1;
+                } else {
+                    cart.splice(itemIndex, 1);
+                }
+                
+                updateCart();
+            }
+        }
+        
+        // Show feedback message
+        function showFeedback(message) {
+            const feedback = document.createElement('div');
+            feedback.className = 'fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded shadow-lg';
+            feedback.textContent = message;
+            document.body.appendChild(feedback);
+            
+            setTimeout(() => {
+                feedback.classList.add('opacity-0', 'translate-y-2', 'transition-all', 'duration-300');
+                setTimeout(() => feedback.remove(), 300);
+            }, 2000);
+        }
+        
+        // Newsletter form
+        const newsletterForm = document.querySelector('form');
+        if (newsletterForm) {
+            newsletterForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const emailInput = document.getElementById('email-address');
+                if (emailInput.value && emailInput.value.includes('@')) {
+                    showFeedback('Thanks for subscribing! Check your email for the discount code.');
+                    emailInput.value = '';
+                }
+            });
+        }
+        
+        // Add fade-in animations for elements with the fade-in class
+        document.addEventListener('DOMContentLoaded', () => {
+            const fadeElements = document.querySelectorAll('.fade-in');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = 1;
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            fadeElements.forEach(el => {
+                observer.observe(el);
+            });
+        });
+    </script>
+</body>
+</html>
